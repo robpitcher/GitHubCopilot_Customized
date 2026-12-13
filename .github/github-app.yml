@@ -1,0 +1,41 @@
+instructions: |
+  OctoCAT Supply is an npm workspaces monorepo: `api` (Express + TypeScript, port 3000)
+  and `frontend` (React 18 + Vite + Tailwind, port 5137).
+
+  - Run both dev servers together with `npm run dev` from the repo root.
+  - The API alone is `npm run dev:api`; the frontend alone is `npm run dev:frontend`.
+  - The frontend expects the API at http://localhost:3000 and the API's CORS allowlist
+    includes http://localhost:5137, so keep those ports unless you update both sides.
+  - Swagger UI is served at http://localhost:3000/api-docs.
+  - Tests use Vitest: `npm test` (all), `npm run test:api`, `npm run test:frontend`.
+  - Lint the frontend with `npm run lint`.
+
+scripts:
+  - name: Install dependencies
+    command: npm install
+    triggers:
+      - session.create
+  - name: Run (API + Frontend)
+    command: npm run dev
+  - name: Run API only
+    command: npm run dev:api
+  - name: Run Frontend only
+    command: npm run dev:frontend
+  - name: Build all
+    command: npm run build
+  - name: Test all
+    command: npm test
+  - name: Lint frontend
+    command: npm run lint
+  - name: Clean node_modules
+    command: 'node -e "for (const d of [''node_modules'',''api/node_modules'',''frontend/node_modules'']) require(''fs'').rmSync(d, { recursive: true, force: true })"'
+    triggers:
+      - session.archive
+
+# Matches the Vite banner, e.g. "  ➜  Local:   http://localhost:5137/"
+server_ready_pattern: '(?i)Local:\s+(https?://\S+)'
+auto_open_in_browser: true
+
+automation:
+  auto_issue_session: true
+  remote_control: false

@@ -10,23 +10,25 @@ instructions: |
   - Tests use Vitest: `npm test` (all), `npm run test:api`, `npm run test:frontend`.
   - Lint the frontend with `npm run lint`.
 
+# The session.create hook doesn't run if the config hasn't been accepted yet (e.g. a fresh
+# clone), so each manual script first installs dependencies when node_modules is missing.
 scripts:
   - name: Install dependencies
     command: npm install
     triggers:
       - session.create
   - name: Run (API + Frontend)
-    command: npm run dev
+    command: node scripts/ensure-deps.cjs && npm run dev
   - name: Run API only
-    command: npm run dev:api
+    command: node scripts/ensure-deps.cjs && npm run dev:api
   - name: Run Frontend only
-    command: npm run dev:frontend
+    command: node scripts/ensure-deps.cjs && npm run dev:frontend
   - name: Build all
-    command: npm run build
+    command: node scripts/ensure-deps.cjs && npm run build
   - name: Test all
-    command: npm test
+    command: node scripts/ensure-deps.cjs && npm test
   - name: Lint frontend
-    command: npm run lint
+    command: node scripts/ensure-deps.cjs && npm run lint
   - name: Clean node_modules
     command: 'node -e "for (const d of [''node_modules'',''api/node_modules'',''frontend/node_modules'']) require(''fs'').rmSync(d, { recursive: true, force: true })"'
     triggers:
